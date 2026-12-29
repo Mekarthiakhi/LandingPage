@@ -172,7 +172,7 @@ export default function Hero() {
           <span
             ref={line1Ref}
             className="font-serif block leading-[0.95]"
-            style={{ fontSize: 'clamp(3.8rem, 10vw, 10.5rem)' }}
+            style={{ fontSize: 'clamp(1.9rem, 10vw, 10.5rem)', whiteSpace: 'nowrap' }}
           >
             {'JAYABHERI'.split('').map((char, i) => (
               <span

@@ -40,14 +40,14 @@ const MIME_TYPES = {
   '.ttf': 'font/ttf',
 };
 
-const user = process.env.SMTP_USER || 'akhilesh.medicover@gmail.com';
-const pass = (process.env.SMTP_PASS || 'quxj cjzh lffw umym').replace(/\s+/g, '');
+const user = process.env.SMTP_USER || '';
+const pass = (process.env.SMTP_PASS || '').replace(/\s+/g, '');
 const recipient = process.env.NOTIFICATION_EMAIL || user;
 
-const transporter = nodemailer.createTransport({
+const transporter = user && pass && recipient ? nodemailer.createTransport({
   service: 'gmail',
   auth: { user, pass }
-});
+}) : null;
 
 const server = http.createServer((req, res) => {
   // CORS headers
@@ -63,6 +63,11 @@ const server = http.createServer((req, res) => {
 
   // Handle Email API
   if (req.url === '/api/send-email' && req.method === 'POST') {
+    if (!transporter) {
+      res.writeHead(503, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, message: 'Email service is not configured' }));
+      return;
+    }
     let body = '';
     req.on('data', chunk => { body += chunk; });
     req.on('end', async () => {

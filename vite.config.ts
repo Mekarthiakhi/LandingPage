@@ -20,8 +20,8 @@ function emailApiPlugin(): Plugin {
               const data = JSON.parse(body || '{}')
               const { name, email, phone, interest, notes } = data
 
-              let user = process.env.SMTP_USER || 'akhilesh.medicover@gmail.com'
-              let pass = (process.env.SMTP_PASS || 'quxj cjzh lffw umym').replace(/\s+/g, '')
+              let user = process.env.SMTP_USER || ''
+              let pass = (process.env.SMTP_PASS || '').replace(/\s+/g, '')
               let recipient = process.env.NOTIFICATION_EMAIL || user
 
               try {
@@ -40,6 +40,12 @@ function emailApiPlugin(): Plugin {
                 }
               } catch {}
 
+              if (!user || !pass || !recipient) {
+                res.statusCode = 503
+                res.setHeader('Content-Type', 'application/json')
+                res.end(JSON.stringify({ success: false, message: 'Email service is not configured' }))
+                return
+              }
               const transporter = nodemailer.createTransport({
                 service: 'gmail',
                 auth: { user, pass },
