@@ -61,7 +61,8 @@ export default function CTASection() {
         body: JSON.stringify(formData),
       })
 
-      if (!response.ok) {
+      const result = await response.json()
+      if (!response.ok || result.success !== true) {
         throw new Error(`Server returned ${response.status}`)
       }
 
@@ -72,17 +73,8 @@ export default function CTASection() {
       setSubmittedMethod('email')
       setSubmitted(true)
     } catch {
-      // Graceful fallback: launch client mailto with prefilled lead details
-      const subject = `Enquiry: Jayabheri The Pinnacle (${formData.interest || 'Residence'}) - ${formData.name}`
-      const body = buildLeadMessage()
-      window.location.href = emailLink(subject, body)
-
-      trackEvent('generate_lead', {
-        method: 'email_mailto_fallback',
-        configuration: formData.interest || 'unspecified',
-      })
-      setSubmittedMethod('email')
-      setSubmitted(true)
+      // An email draft is not a delivered enquiry. Keep the form and offer an explicit fallback.
+      setErrorMessage('Online email delivery is unavailable. You can open an email draft below and send it yourself.')
     } finally {
       setIsSubmitting(false)
     }
@@ -189,8 +181,7 @@ export default function CTASection() {
               <p className="font-sans text-sm text-ivory/70 font-light leading-relaxed max-w-sm mx-auto mb-6">
                 {submittedMethod === 'email' ? (
                   <>
-                    Your enquiry has been delivered directly to our sales concierge at <span className="text-bronze-light">{EMAIL_DISPLAY}</span>. 
-                    A confirmation has also been dispatched to your email.
+                    Your enquiry was accepted by the email service for <span className="text-bronze-light">{EMAIL_DISPLAY}</span>.
                   </>
                 ) : (
                   <>
@@ -222,6 +213,12 @@ export default function CTASection() {
               {errorMessage && (
                 <div className="bg-red-500/10 border border-red-500/30 text-red-200 text-xs px-3 py-2 rounded">
                   {errorMessage}
+                  {errorMessage.startsWith('Online email') && (
+                    <a className="block underline mt-2" href={emailLink(
+                      `Enquiry: Jayabheri The Pinnacle (${formData.interest || 'Residence'}) - ${formData.name}`,
+                      buildLeadMessage()
+                    )}>Open email draft</a>
+                  )}
                 </div>
               )}
               
